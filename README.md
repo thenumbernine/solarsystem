@@ -1,4 +1,4 @@
-[![Donate via Stripe](https://img.shields.io/badge/Donate-Stripe-green.svg)](https://buy.stripe.com/00gbJZ0OdcNs9zi288)<br>
+[![BuyMeACoffee](https://img.shields.io/badge/BuyMeA-Coffee-tan.svg)](https://buymeacoffee.com/thenumbernine)<br>
 
 ![solar system](https://cdn.rawgit.com/thenumbernine/solarsystem/master/images/screenshot.png)
 
@@ -13,7 +13,7 @@ remind me to use that for this.  Until then, linearized-timelike/Newtonian will 
 Somewhere in this repo is the original Lua version, designed to pull from astro-phys.com or from NASA's Ephemeris 406 data, and to subsequentially integrate forward or backwards in time with a RK45 integrator.
 I've since been corrected that I should be using a Gauss Cubic integrator.  Expect to see the integrator, and a cross-domain pull from astro-phys.com.  Don't expect me to keep a copy of the Ephemeris data.  After parsing it was someting like 400mb.  Play with the Lua scripts if you want to mess with that yourself.
 
-The textures are (c) NASA.  
+The textures are (c) NASA.
 
 - Sun is from http://commons.m.wikimedia.org/wiki/File:Map_of_the_full_sun.jpg
 - Mercury from http://laps.noaa.gov/albers/sos/sos.html
@@ -50,8 +50,8 @@ TODO
 - all objects: hierarchy of rendering for each planet and orbital children
 	- give it a smaller bounding sphere for the planet mesh
 	- give it a larger bounding sphere for children
-	- occlusion test, traverse if passes 
-	- give each node separate scale factor and coordinate system units, so we don't lose precision as we go from solar system to galaxy to supercluster 
+	- occlusion test, traverse if passes
+	- give each node separate scale factor and coordinate system units, so we don't lose precision as we go from solar system to galaxy to supercluster
 	- when mouseover from a distance, if a planet and its moons are compressed to a single point in view, have the planet name show up first (related to hierarchical representation of planets)
 - add a atmosphere shader to the Earth (and other planets) so it doesn't look so dull
 - render screen to a float buffer and use HDR / post-processing / point spread function
@@ -64,7 +64,7 @@ TODO
 - small bodies:
 	- add support for hyperbolas (Vinti-6)
 	- make a million-point static buffer for rendering comets?
-		- calculate via orbital elements 
+		- calculate via orbital elements
 		- download the current locations from NASA?  180 objects is slow, I'd imagine a million would take a while.
 		- maybe make a script for calculating position and velocity from keplerian elements / GPU program / think about this one ...
 - point source rendering
@@ -85,7 +85,7 @@ starfield = new Starfield(); has Star() objects
 
 Star has the following:
 	- planets ( should or shouldn't include moons?  no for hierarchy, yes for integrating n-body sim)
-	- smallbodies 	
+	- smallbodies
 		<- local to our solar system.
 		currently remote, because it contains a million objects
 		might do point cloud with these?
