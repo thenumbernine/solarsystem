@@ -57,10 +57,10 @@ function OutputToPoints:processBody(body)
 
 	local pericenterDistance
 	if isComet then
-		
+
 		-- if ffi is used then this will be true ... so I'll use nan as well
 		pericenterDistance = assert(math.isfinite(body.perihelionDistance) and body.perihelionDistance)
-		
+
 		if orbitType ~= 'parabolic' then
 			semiMajorAxis = pericenterDistance / (1 - eccentricity)
 		else		--otherwise, if it is parabolic, we don't get the semi-major axis ...
@@ -73,7 +73,7 @@ function OutputToPoints:processBody(body)
 
 	local gravitationalParameter = gravitationalConstant * sunMassInKg	--assuming the comet mass is negligible, since the comet mass is not provided
 	local semiMajorAxisCubed = semiMajorAxis * semiMajorAxis * semiMajorAxis
-	
+
 	--orbital period is only defined for circular and elliptical orbits (not parabolic or hyperbolic)
 	local orbitalPeriod = math.nan
 	if orbitType == 'elliptic' then
@@ -93,7 +93,7 @@ function OutputToPoints:processBody(body)
 	local sinInclination = math.sin(inclination)
 
 	local oneMinusEccentricitySquared = 1 - eccentricity * eccentricity
-	--magnitude of A is a 
+	--magnitude of A is a
 	A = vec3(
 		semiMajorAxis * (cosAscending * cosPericenter - sinAscending * sinPericenter * cosInclination),
 		semiMajorAxis * (sinAscending * cosPericenter + cosAscending * sinPericenter * cosInclination),
@@ -112,26 +112,26 @@ function OutputToPoints:processBody(body)
 
 	if orbitType == 'parabolic' then
 		eccentricAnomaly = math.tan(argumentOfPeriapsis / 2)
-		meanAnomaly = eccentricAnomaly - eccentricAnomaly * eccentricAnomaly * eccentricAnomaly / 3 
+		meanAnomaly = eccentricAnomaly - eccentricAnomaly * eccentricAnomaly * eccentricAnomaly / 3
 	elseif orbitType == 'hyperbolic' then
-		-- this must mean no hyperbolic orbits are numbered / unnumbered small bodies? 
+		-- this must mean no hyperbolic orbits are numbered / unnumbered small bodies?
 		-- hmm, there are hyperbolic orbits in the latest ELEMENTS.UNNUM ...
 		--assert(timeOfPeriapsisCrossing)	--only comets are hyperbolic, and all comets have timeOfPeriapsisCrossing defined
 		meanAnomaly = math.sqrt(-gravitationalParameter / semiMajorAxisCubed) * (timeOfPeriapsisCrossing or math.nan) * 60*60*24	--in seconds
 	elseif orbitType == 'elliptic' then
-		--in theory I can say 
+		--in theory I can say
 		--eccentricAnomaly = math.acos((eccentricity + math.cos(argumentOfPeriapsis)) / (1 + eccentricity * math.cos(argumentOfPeriapsis)))
 		-- ... but math.acos has a limited range ...
 
 		if isComet then
-			-- comets should use perihelion distance and time of perihelion passage 
+			-- comets should use perihelion distance and time of perihelion passage
 			-- instead of semimajor axis and mean anomaly
 			-- so how to convert ...
 			assert(timeOfPeriapsisCrossing)	--julian day
 			local timeSinceLastPeriapsisCrossing = julianDay - timeOfPeriapsisCrossing
 			meanAnomaly = timeSinceLastPeriapsisCrossing * 2 * math.pi / orbitalPeriod
-			
-			body.meanAnomalyAtEpoch = meanAnomaly - 2 * math.pi / orbitalPeriod * (julianDay - body.epoch) 
+
+			body.meanAnomalyAtEpoch = meanAnomaly - 2 * math.pi / orbitalPeriod * (julianDay - body.epoch)
 		elseif isAsteroid then
 			-- https://en.wikipedia.org/wiki/Mean_anomaly
 			-- M = M0 + n (t - t0)
@@ -145,7 +145,7 @@ function OutputToPoints:processBody(body)
 	else
 		error 'here'
 	end
-	
+
 	--solve Newton Rhapson
 	--for elliptical orbits:
 	--	f(E) = M - E + e sin E = 0
@@ -179,7 +179,7 @@ function OutputToPoints:processBody(body)
 
 	local sinEccentricAnomaly = math.sin(eccentricAnomaly)
 	local cosEccentricAnomaly = math.cos(eccentricAnomaly)
-	
+
 	--parabolas and hyperbolas don't define orbitalPeriod
 	-- so no need to recalculate it
 	if orbitalPeriod and meanAnomaly then
@@ -220,7 +220,7 @@ function OutputToPoints:processBody(body)
 	local vel = A * coeffDerivA + B * coeffDerivB
 
 	local r = pos:length()
-	if math.isfinite(r) then 
+	if math.isfinite(r) then
 		OutputToPoints.maxR = math.max(OutputToPoints.maxR or r, r)
 	end
 
@@ -249,12 +249,12 @@ function OutputToPoints:processBody(body)
 end
 
 local buildOctree = false
-		
+
 local stdio = require 'ffi.req' 'c.stdio'
 
 function OutputToPoints:staticDone()
 	print('max radius:',self.maxR)
-	
+
 	local longp = ffi.new('long[1]')
 
 if not buildOctree then
@@ -307,16 +307,16 @@ else -- buildOctree
 	-- now that we're done, construct the octree here
 	-- store the individual node data and load it client-side
 	-- then remotely grab names as leafs are mouse-over'd
-	
+
 	--[[
 	nodeID's can be omitted if we use a hash to find them instead
 	let node -1 be the root
-	then nodes 0-7 represent bits 000..111 that correspond with the zL/R, yL/R, xL/R sides of the spatial median for where the child goes 
+	then nodes 0-7 represent bits 000..111 that correspond with the zL/R, yL/R, xL/R sides of the spatial median for where the child goes
 	then nodes 000xxx..111xxx represent the next layer's children
 	etc
 
 	so for N layers you need 3N bits
-	so for 32 bit indexes, we get 10 layers in our tree 
+	so for 32 bit indexes, we get 10 layers in our tree
 
 	and the 0-2 bits are always the level0 position
 	3-5 bits are always the level1 position
@@ -337,8 +337,8 @@ else -- buildOctree
 
 	so, for the n+1'th depth, add the sum to level n
 	for root, add 0
-	for depth=1, add the sum for n=0 
-	
+	for depth=1, add the sum for n=0
+
 	--]]
 
 	--some vertexes are infinite, so I'm just going to fix the octree bounds at Pluto's orbit distance
@@ -353,7 +353,7 @@ else -- buildOctree
 		self.maxs = vec3()
 		self.center = vec3()
 	end
-	
+
 	local allNodes = table()
 
 	local root = PointOctreeNode()
@@ -380,27 +380,19 @@ end
 			-- first add to leafmost until it passes a threshold, then split
 			-- 0 level is the root node, involves no bit writes	into nodeID
 			local depth = 0
-			
+
 			while node.children do
 				local ix = x > node.center[1] and 1 or 0
 				local iy = y > node.center[2] and 1 or 0
 				local iz = z > node.center[3] and 1 or 0
 
-				local childIndex = bit.bor(
-					ix,
-					bit.lshift(iy, 1),
-					bit.lshift(iz, 2))
-				
+				local childIndex = ix | (iy << 1) | (iz << 2)
+
 				node = node.children[childIndex+1]
-			
-				levelID = bit.bor(
-					levelID,
-					bit.lshift(
-						long(childIndex), 
-						long(3*depth)
-					))
+
+				levelID = levelID | (long(childIndex) << long(3*depth))
 				depth = depth + 1
-				
+
 				-- depth==0 has no bits
 				-- depth==1 writes to bits 0..2
 			end
@@ -421,10 +413,7 @@ end
 					for iy=0,1 do
 						for iz=0,1 do
 							local is = vec3(ix,iy,iz)
-							local childIndex = bit.bor(
-								ix,
-								bit.lshift(iy, 1),
-								bit.lshift(iz, 2))
+							local childIndex = ix | (iy << 1) | (iz << 2)
 							local child = PointOctreeNode()
 
 							local childDepth = depth + 1
@@ -432,33 +421,28 @@ end
 childDepth 	start	end	size
 1			1		9	8
 2			9		73	64
-3			73		
+3			73
 --]]
 
-						
+
 							-- this is the size of the level
 							-- child depth 0 means our level size is 1 = 8^0
 							-- child depth 1 means our level size is 8 = 8^1
-							local levelSize = bit.lshift(long(1), long(3*childDepth))
-				
+							local levelSize = long(1) << long(3*childDepth)
+
 							-- this is where the level starts
 							-- for depth = 1, levelStart = 1, levelEnd = 9
 							-- level start (inclusive) = (8^depth-1)/(8-1)
 							-- level end (exclusive) = (8^(depth+1)-1)/(8-1)
-							local levelStart = (bit.lshift(long(1), long(3*childDepth)) - 1) / 7
-						
+							local levelStart = ((long(1) << long(3*childDepth)) - 1) / 7
+
 							-- this is the levelID in the current level
-							local childLevelID = bit.bor(
-								levelID,
-								bit.lshift(
-									long(childIndex),
-									long(3*depth)
-								))
+							local childLevelID = levelID | (long(childIndex) << long(3*depth))
 
 							-- offset by sum from n=0 to depth of 8^n
 							-- depth is the parent's depth, so depth == 0 when the child's parent is root
 							-- and the offset is (8^1 - 1) / 7 = 1, so we offset past the root only
-							
+
 							child.nodeID = childLevelID + levelStart
 							child.childIndex = childIndex
 							child.depth = childDepth
@@ -472,20 +456,20 @@ childDepth 	start	end	size
 --print('level size',levelSize)
 --print('level start',levelStart)
 
-							assert(childLevelID >= 0 and childLevelID < levelSize, 
+							assert(childLevelID >= 0 and childLevelID < levelSize,
 								"got an oob child nodeID "..tostring(childLevelID)
 								.. " should be between 0 and "..tostring(levelSize))
-							
-							
+
+
 							-- TODO count bits instead of using math.log
 							local check_depth = math.floor(math.log(7*tonumber(child.nodeID)+1,8))
-							assert(check_depth == childDepth, 
+							assert(check_depth == childDepth,
 								"for child.nodeID "..tostring(child.nodeID)
 								.." with levelStart="..tostring(levelStart)
 								.." expected child.depth to be "..tostring(childDepth)
 								.." got "..tostring(check_depth))
-							local check_levelStart = (bit.lshift(long(1), long(3*check_depth)) - 1) / 7
-							local levelEnd = (bit.lshift(long(1), long(3*(check_depth+2))) - 1) / 7
+							local check_levelStart = ((long(1) << long(3*check_depth)) - 1) / 7
+							local levelEnd = ((long(1) << long(3*(check_depth+2))) - 1) / 7
 							assert(
 								check_levelStart <= child.nodeID
 								and child.nodeID < levelEnd,
@@ -493,8 +477,8 @@ childDepth 	start	end	size
 								.." on depth "..tostring(check_depth)
 								.." to be between "..tostring(check_levelStart)
 								.." and "..tostring(levelEnd))
-							local check_levelID = child.nodeID - check_levelStart 
-							assert(check_levelID == childLevelID, 
+							local check_levelID = child.nodeID - check_levelStart
+							assert(check_levelID == childLevelID,
 								"expected "..tostring(check_levelID)
 								.." == "..tostring(levelNodeID)
 								.." for depth "..tostring(check_depth)
@@ -508,9 +492,9 @@ childDepth 	start	end	size
 								child.maxs[j] = is[j] == 1 and node.maxs[j] or node.center[j]
 								child.center[j] = .5 * (child.mins[j] + child.maxs[j])
 							end
-			
+
 							for _,node in ipairs(allNodes) do
-								assert(node.nodeID ~= child.nodeID, 
+								assert(node.nodeID ~= child.nodeID,
 									"found matching nodeIDs: "..tostring(node.nodeID)
 									.." childIndex "..tostring(node.childIndex)
 									.." depth "..tostring(node.depth)
@@ -544,8 +528,8 @@ childDepth 	start	end	size
 		for i=1,8 do
 			local child = node.children[i]
 			if child then
-				if #child.bodies == 0 then 
-					process(child) 
+				if #child.bodies == 0 then
+					process(child)
 				end
 				if #child.bodies > 0 then
 					child.bodies:sort(function(a,b)
@@ -555,12 +539,12 @@ childDepth 	start	end	size
 			end
 		end
 		for i=1,leafPointCount do
-			local bestAbsoluteMagnitude = math.huge 
+			local bestAbsoluteMagnitude = math.huge
 			local bestChildren = {}
 			for j=1,8 do
 				local child = node.children[j]
-				if child 
-				and #child.bodies > 0 
+				if child
+				and #child.bodies > 0
 				and child.bodies[1].absoluteMagnitude <= bestAbsoluteMagnitude
 				then
 					if bestAbsoluteMagnitude == child.bodies[1].absoluteMagnitude then
@@ -577,12 +561,12 @@ childDepth 	start	end	size
 		end
 	end
 	process(root)
-	
+
 	print('num nodes',#allNodes)
 
 	local function tostringnum(x)
 		return (tostring(x):match('(%d+)'))
-	end	
+	end
 
 	do
 		print('building node dict...')
@@ -608,7 +592,7 @@ childDepth 	start	end	size
 			f:write('"'..entry.name..'",'..tostringnum(entry.nodeID)..','..entry.index..'\n')
 		end
 		f:close()
-		
+
 		print'done with node dictionary!'
 	end
 
@@ -626,12 +610,12 @@ childDepth 	start	end	size
 		assert(tostring(tonumber(nodeID)) == tostringnum(nodeID))
 		return tonumber(nodeID)
 	end), nil)
-	
-	local allNodesFile 
-	if writeOneBigFile then	
+
+	local allNodesFile
+	if writeOneBigFile then
 		-- I can't json.encode all at once without luajit crapping out, so I will do it piecewise ...
 		--local allNodesFile = path'nodes.json':open'w'
-		--allNodesFile:write'{\n' 
+		--allNodesFile:write'{\n'
 		-- make sure body_t is defined
 		ffi.sizeof'body_t'
 		allNodesFile = assert(stdio.fopen('nodes.raw', 'wb'))
@@ -648,7 +632,7 @@ typedef struct header_s {
 			header[0].mins[i] = mins[i+1]
 			header[0].maxs[i] = maxs[i+1]
 		end
-	
+
 		header[0].numNodes = #allNodeIDs
 		stdio.fwrite(header, ffi.sizeof'header_t', 1, allNodesFile)
 		for _,nodeID in ipairs(allNodeIDs) do
@@ -672,7 +656,7 @@ typedef struct header_s {
 						row:insert(body[name][0])
 						row:insert(body[name][1])
 						row:insert(body[name][2])
-					elseif desc.type == 'int' 
+					elseif desc.type == 'int'
 					or desc.type == 'byte'
 					or desc.type == 'float'
 					then
